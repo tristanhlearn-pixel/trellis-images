@@ -338,13 +338,13 @@ export function createHud(ctx) {
   const panel = 'position:absolute;background:rgba(18,19,23,0.72);border-radius:18px;';
   const mk = (css) => { const d = document.createElement('div'); d.style.cssText = css; el.appendChild(d); return d; };
 
-  const objective = mk(panel + 'left:4%;top:5%;max-width:46%;padding:18px 28px 20px;line-height:1.25');
+  const objective = mk(panel + 'left:4%;top:27%;max-width:26%;padding:18px 28px 20px;line-height:1.25');
   const objTitle = document.createElement('div');
   objTitle.style.cssText = 'font-size:24px;font-weight:600;letter-spacing:2px;text-transform:uppercase;opacity:0.7;margin-bottom:6px';
   const objText = document.createElement('div');
   objText.style.cssText = 'font-size:36px;font-weight:500;white-space:pre-line';
   objective.appendChild(objTitle); objective.appendChild(objText);
-  const stats = mk(panel + 'right:4%;top:5%;font-size:32px;text-align:right;line-height:1.45;padding:14px 26px');
+  const stats = mk(panel + 'right:4%;top:27%;font-size:32px;text-align:right;line-height:1.45;padding:14px 26px');
   const legend = mk(panel + 'right:4%;bottom:6%;font-size:26px;padding:12px 16px;display:grid;grid-auto-flow:row;column-gap:6px');
   const center = mk(panel + 'left:50%;top:28%;transform:translateX(-50%);font-size:60px;font-weight:600;padding:20px 44px;display:none;text-align:center');
   const prompt = mk(panel + 'left:50%;top:64%;transform:translateX(-50%);font-size:34px;padding:12px 26px;display:none;align-items:center;gap:14px');
