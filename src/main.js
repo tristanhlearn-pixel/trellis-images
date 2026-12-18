@@ -29,6 +29,7 @@ window.__cc = { ctx, LESSONS, GAMES, get screen() { return screen; }, get overla
 
 function go(build, kind) {
   closeOverlay();
+  document.body.classList.toggle('inGame', kind === 'game');
   if (screen) { try { screen.destroy && screen.destroy(); } catch (e) { console.error(e); } }
   coach.hide();
   pad.setTrigger('left', 'off'); pad.setTrigger('right', 'off');
@@ -76,7 +77,7 @@ const SCREENS = {
           t += dt; view.setState(pad); view.update && view.update(dt);
           go2.style.opacity = 0.55 + 0.45 * Math.cos(t * 2.5);
           status.innerHTML = pad.connected ? `Controller: <b>connected</b> <span class="dim">(${pad.source})</span>` : `Controller: <b class="no">not connected yet</b>`;
-          help.innerHTML = pad.connected ? '' : 'To pair on Google TV: open <b>Settings → Remotes & Accessories → Pair accessory</b>. On the controller, hold <b>Create</b> and the <b>PS button</b> together until the light flashes. Then press any button here.';
+          help.innerHTML = pad.connected ? '' : (/iPad|iPhone/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1) ? 'To pair on iPad: open <b>Settings → Bluetooth</b>. On the controller' : 'To pair on Google TV: open <b>Settings → Remotes & Accessories → Pair accessory</b>. On the controller') + ', hold <b>Create</b> and the <b>PS button</b> together until the light flashes. Then press any button here.';
           if (pad.anyPressed() && t > 0.3) { sfx.play('ok'); SCREENS.home(); }
         },
         destroy() { view.destroy(); },
@@ -89,7 +90,7 @@ const SCREENS = {
       el.style.padding = '3vw 4vw';
       const wrap = h('div', '', null, el); wrap.style.cssText = 'position:absolute;inset:0;padding:3vw 4vw 6vw;overflow:hidden';
       const head = h('div', '', null, wrap); head.style.cssText = 'display:flex;justify-content:space-between;align-items:baseline';
-      h('h1', '', 'Controller Coach', head).style.fontSize = '3vw';
+      h('h1', '', 'Controller Coach', head).style.fontSize = 'calc(1.86 * var(--u))';
       const st = h('div', 'status', '', head);
       const hero = h('div', '', null, wrap); hero.style.cssText = 'min-height:8vw;margin:1vw 0 .5vw';
       const heroT = h('h2', '', '', hero), heroD = h('p', 'dim', '', hero);
@@ -146,6 +147,7 @@ const SCREENS = {
 
   game(mod, { mode, level = 0, capSec, onDone, lessonIndex }) {
     go((el) => {
+      document.body.classList.add('inGame');
       const root = h('div', 'gameRoot', null, el);
       const gctx = Object.assign({}, ctx, { root });
       let done = false, t = 0, inst = null;
@@ -183,7 +185,7 @@ const SCREENS = {
     go((el) => {
       const c = h('div', '', null, el); c.style.cssText = 'position:absolute;inset:0;padding:4vw 6vw;display:flex;gap:5vw';
       const left = h('div', '', null, c); left.style.cssText = 'width:30vw';
-      h('div', '', `<div style="font-size:6vw">${mod.icon}</div>`, left); h('h1', '', mod.title, left).style.fontSize = '3.4vw'; h('p', 'dim', mod.blurb || '', left);
+      h('div', '', `<div style="font-size:calc(3.72 * var(--u))">${mod.icon}</div>`, left); h('h1', '', mod.title, left).style.fontSize = 'calc(2.11 * var(--u))'; h('p', 'dim', mod.blurb || '', left);
       const desc = h('p', '', '', left); desc.style.marginTop = '2vw';
       const listBox = h('div', '', null, c); listBox.style.cssText = 'flex:1;overflow:hidden;max-height:84vh;padding:1vw';
       const list = h('div', 'list', null, listBox);
