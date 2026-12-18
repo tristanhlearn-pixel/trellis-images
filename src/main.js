@@ -77,7 +77,7 @@ const SCREENS = {
           t += dt; view.setState(pad); view.update && view.update(dt);
           go2.style.opacity = 0.55 + 0.45 * Math.cos(t * 2.5);
           status.innerHTML = pad.connected ? `Controller: <b>connected</b> <span class="dim">(${pad.source})</span>` : `Controller: <b class="no">not connected yet</b>`;
-          help.innerHTML = pad.connected ? '' : (/iPad|iPhone/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1) ? 'To pair on iPad: open <b>Settings → Bluetooth</b>. On the controller' : 'To pair on Google TV: open <b>Settings → Remotes & Accessories → Pair accessory</b>. On the controller') + ', hold <b>Create</b> and the <b>PS button</b> together until the light flashes. Then press any button here.';
+          help.innerHTML = pad.connected ? '' : (/iPad|iPhone/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1) ? 'To pair on iPad: open <b>Settings → Bluetooth</b>. On the controller' : 'To pair on Google TV: open <b>Settings → Remotes & Accessories → Pair accessory</b>. On the controller') + ', hold <b>Create</b> and the <b>PS button</b> together until the light flashes. Then press any button here.<br><b>No controller?</b> Test with keyboard + mouse — press <b>F1</b> to see the keys.';
           if (pad.anyPressed() && t > 0.3) { sfx.play('ok'); SCREENS.home(); }
         },
         destroy() { view.destroy(); },

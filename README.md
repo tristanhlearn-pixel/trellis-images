@@ -34,19 +34,24 @@ npm test           # Playwright smoke test with a fake DualSense, screenshots in
    `window.__nativePad('{"gyro":{x,y,z},"accel":{x,y,z},"touch":[{active,x,y},{...}]}')`.
 4. **Keyboard** (testing; TV remotes send arrows/Enter/Back):
 
+Press **F1** in the app to show this list on screen.
+
 | Keys | Control |
 |---|---|
-| W A S D | left stick · **R** = L3 |
-| I J K L | right stick · **U** = R3 |
-| Arrow keys | D-pad |
-| Enter / Space / 1 | ✕ · **2** ○ · **3** □ · **4** △ |
+| W A S D | left stick (move) |
+| Mouse (click a game to capture it) / I J K L | right stick (look) |
+| Left click / C | R2 (shoot) · Right click / Z = L2 (aim) |
+| Space / Enter | ✕ (jump / OK) |
+| X / Ctrl | ○ (back / crouch) |
+| R | □ (reload) |
+| F / mouse wheel | △ |
 | Q / E | L1 / R1 |
-| Z / C (hold — ramps up analog) | L2 / R2 |
+| Shift | L3 (sprint) · V / U = R3 |
+| Arrow keys | D-pad |
 | Esc / Backspace | Options (pause) |
 | Tab | Create · **P** PS · **T** touchpad click · **M** mute |
 | [ / ] | tilt (simulated motion) |
-| mouse drag on the on-screen touchpad | finger on touchpad |
-| H | Helper menu |
+| H | Helper menu (jump to any lesson, unlock all games) |
 
 ## Caveats
 - HID output (adaptive triggers, light bar, player LEDs, Bluetooth CRC) follows the published DualSense report layout but has

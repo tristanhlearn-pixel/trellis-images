@@ -9,7 +9,8 @@ export const KEYMAP = {
   Enter: 'cross', ' ': 'cross', '1': 'cross', NumpadEnter: 'cross',
   '2': 'circle', '3': 'square', '4': 'triangle',
   Escape: 'options', Backspace: 'options', GoBack: 'options', BrowserBack: 'options',
-  Tab: 'create', p: 'ps', t: 'touchpad', m: 'mute', r: 'l3', u: 'r3',
+  Tab: 'create', p: 'ps', t: 'touchpad', m: 'mute', Shift: 'l3', u: 'r3', v: 'r3',
+  r: 'square', f: 'triangle', x: 'circle', Control: 'circle',
   q: 'l1', e: 'r1', z: 'l2', c: 'r2',
   ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right',
 };
@@ -22,7 +23,7 @@ function dz(x, y, d = 0.14) {
 
 export function createPad(settings) {
   const cur = {}, prev = {};
-  const keys = new Set();
+  const keys = new Set(), tapped = new Set();
   let kTrig = { l2: 0, r2: 0 };
   let mouseTouch = { active: false, x: 0, y: 0 };
   let tilt = 0; // keyboard tilt [ ]
@@ -66,10 +67,47 @@ export function createPad(settings) {
   window.addEventListener('keydown', (e) => {
     const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
     if (KEYMAP[k] || STICKKEYS[k] || k === '[' || k === ']') { e.preventDefault(); }
-    keys.add(k); pad.lastInput = performance.now();
+    keys.add(k); tapped.add(k); pad.lastInput = performance.now();
   });
   window.addEventListener('keyup', (e) => { const k = e.key.length === 1 ? e.key.toLowerCase() : e.key; keys.delete(k); });
-  window.addEventListener('blur', () => keys.clear());
+  window.addEventListener('blur', () => { keys.clear(); mouse.l = mouse.r = false; });
+
+  // Mouse (testing): click in a game to capture the mouse. Move = right stick, left button = R2, right button = L2, wheel = triangle.
+  const mouse = { dx: 0, dy: 0, l: false, r: false, wheel: 0, used: false };
+  const locked = () => document.pointerLockElement != null;
+  window.addEventListener('mousedown', (e) => {
+    if (document.body.classList.contains('inGame') && !locked() && e.button === 0) { try { const r = document.body.requestPointerLock(); if (r && r.catch) r.catch(() => {}); } catch (_) {} return; }
+    if (!locked()) return;
+    if (e.button === 0) mouse.l = true; if (e.button === 2) mouse.r = true; mouse.used = true; pad.lastInput = performance.now();
+  });
+  window.addEventListener('mouseup', (e) => { if (e.button === 0) mouse.l = false; if (e.button === 2) mouse.r = false; });
+  window.addEventListener('mousemove', (e) => { if (!locked()) return; mouse.dx += e.movementX || 0; mouse.dy += e.movementY || 0; mouse.used = true; });
+  window.addEventListener('wheel', (e) => { if (locked()) mouse.wheel = 2; }, { passive: true });
+  window.addEventListener('contextmenu', (e) => { if (locked() || document.body.classList.contains('inGame')) e.preventDefault(); });
+  let kbUsed = false;
+  window.addEventListener('keydown', (e) => {
+    kbUsed = true;
+    if (e.key === 'F1' || e.key === '?' || e.key === '/') { e.preventDefault(); toggleKeyHelp(); }
+  });
+  let helpEl = null;
+  function toggleKeyHelp() {
+    if (helpEl) { helpEl.remove(); helpEl = null; return; }
+    helpEl = document.createElement('div');
+    helpEl.style.cssText = 'position:fixed;right:16px;top:16px;z-index:9999;background:rgba(20,24,34,.92);color:#e6ebf5;font:14px/1.55 system-ui,sans-serif;padding:14px 18px;border-radius:12px;border:1px solid rgba(255,255,255,.1);white-space:pre;pointer-events:none';
+    helpEl.textContent = [
+      'KEYBOARD + MOUSE (F1 to hide)',
+      'W A S D ........ left stick (move)',
+      'Mouse / I J K L  right stick (look) — click game to capture mouse',
+      'Left click / C . R2 (shoot)      Right click / Z . L2 (aim)',
+      'Space / Enter .. ✕ (jump / OK)   X / Ctrl ...... ○ (back / crouch)',
+      'R .............. □ (reload)      F / wheel ..... △',
+      'Q / E .......... L1 / R1         Shift ......... L3 (sprint)',
+      'V / U .......... R3              Arrow keys .... D-pad',
+      'Esc ............ Options (pause) Tab ........... Create',
+      'T touchpad · M mute · P PS · [ ] tilt · H helper menu',
+    ].join('\n');
+    document.body.appendChild(helpEl);
+  }
 
   function poll(dt) {
     for (const n of BUTTONS) { prev[n] = cur[n]; cur[n] = false; }
@@ -97,11 +135,20 @@ export function createPad(settings) {
       pad.hasMotion = pad.hasTouch = true;
     }
     // keyboard
+    for (const k of tapped) { const n = KEYMAP[k]; if (n && !keys.has(k)) cur[n] = true; } // quick taps released before this frame
+    tapped.clear();
     for (const k of keys) { const n = KEYMAP[k]; if (n && n !== 'l2' && n !== 'r2') cur[n] = true; const sk = STICKKEYS[k]; if (sk) { if (sk[0] === 'l') { lx += sk[1]; ly += sk[2]; } else { rx += sk[1]; ry += sk[2]; } } }
     kTrig.l2 = keys.has('z') ? Math.min(1, kTrig.l2 + dt * 1.4) : 0; kTrig.r2 = keys.has('c') ? Math.min(1, kTrig.r2 + dt * 1.4) : 0;
     l2 = Math.max(l2, kTrig.l2); r2 = Math.max(r2, kTrig.r2);
+    if (mouse.l) r2 = 1; if (mouse.r) l2 = 1;
+    if (mouse.wheel > 0) { cur.triangle = true; mouse.wheel--; }
     [lx, ly] = dz(Math.max(-1, Math.min(1, lx)), Math.max(-1, Math.min(1, ly)));
     [rx, ry] = dz(Math.max(-1, Math.min(1, rx)), Math.max(-1, Math.min(1, ry)));
+    if (mouse.dx || mouse.dy) {
+      const k = 1 / Math.max(0.008, dt) / 900;
+      rx = Math.max(-1, Math.min(1, rx + mouse.dx * k)); ry = Math.max(-1, Math.min(1, ry + mouse.dy * k));
+      mouse.dx = mouse.dy = 0;
+    }
     pad.lx = lx; pad.ly = ly; pad.rx = rx; pad.ry = ry;
     pad.l2v = l2 < 0.03 ? 0 : l2; pad.r2v = r2 < 0.03 ? 0 : r2;
     if (pad.l2v > 0.35) cur.l2 = true; if (pad.r2v > 0.35) cur.r2 = true;
@@ -118,8 +165,8 @@ export function createPad(settings) {
     }
     if (cur.mute && !prev.mute) { pad.muteLed = !pad.muteLed; hid.setMuteLed(pad.muteLed); }
     if (rumbleUntil && performance.now() > rumbleUntil) { rumbleUntil = 0; if (hidLive) hid.rumble(0, 0); }
-    pad.connected = hidLive || !!lastGp;
-    pad.source = hidLive ? (hid.st.bt ? 'DualSense (Bluetooth, full features)' : 'DualSense (USB, full features)') : lastGp ? 'Gamepad' : keys.size ? 'Keyboard' : 'none';
+    pad.connected = hidLive || !!lastGp || kbUsed || mouse.used;
+    pad.source = hidLive ? (hid.st.bt ? 'DualSense (Bluetooth, full features)' : 'DualSense (USB, full features)') : lastGp ? 'Gamepad' : (kbUsed || mouse.used) ? 'Keyboard + mouse (F1 = keys)' : 'none';
     pad.name = hidLive ? 'DualSense Wireless Controller' : gpName;
     for (const n of BUTTONS) if (cur[n]) { pad.lastInput = performance.now(); break; }
     if (Math.abs(lx) + Math.abs(ly) + Math.abs(rx) + Math.abs(ry) + l2 + r2 > 0.2) pad.lastInput = performance.now();
